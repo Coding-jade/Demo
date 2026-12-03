@@ -1378,18 +1378,17 @@ input:disabled {
 }
 
 /* =========================================
-   PREVENT IPHONE ZOOM ON INPUTS & TAPS
+   LOCK ZOOM EVERYWHERE ON IPHONE & ANDROID
    ========================================= */
+* {
+  touch-action: manipulation;
+}
+
 html,
 body,
 .app-wrapper,
 .phone-frame {
-  touch-action: pan-x pan-y;
   overscroll-behavior: none;
-}
-
-button {
-  touch-action: manipulation;
 }
 
 @media (max-width: 519px) {
@@ -1398,4 +1397,15 @@ button {
   textarea {
     font-size: 16px !important;
   }
+}
+
+.customer-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 14px;
+  background: var(--primary-soft);
+  border-bottom: 1px solid rgba(5, 150, 105, 0.25);
+  font-size: 12px;
+  color: var(--primary-hover);
 }

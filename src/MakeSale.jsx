@@ -1,8 +1,10 @@
 import { useState } from "react";
 import MethodModal from "./MethodModal";
+import CustomerModal from "./CustomerModal";
 
 export default function MakeSale({
   items,
+  customers,
   cart,
   setCart,
   onBack,
@@ -11,6 +13,7 @@ export default function MakeSale({
 }) {
   const [saleSearch, setSaleSearch] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [showCustModal, setShowCustModal] = useState(false);
   const [showMethodModal, setShowMethodModal] = useState(false);
   const [payments, setPayments] = useState([]);
   const [editingCell, setEditingCell] = useState(null);
@@ -146,13 +149,29 @@ export default function MakeSale({
             className={
               selectedCustomer ? "icon-btn customer-active" : "icon-btn"
             }
-            onClick={() =>
-              setSelectedCustomer(selectedCustomer ? null : "Walk-in Customer")
-            }
+            onClick={() => setShowCustModal(true)}
           >
             👤
           </button>
         </header>
+
+        {selectedCustomer && (
+          <div className="customer-banner">
+            <div>
+              👤 <strong>{selectedCustomer.name}</strong> (Due: $
+              {selectedCustomer.balance.toFixed(2)})
+            </div>
+            <button
+              className="clear-btn"
+              onClick={() => {
+                setSelectedCustomer(null);
+                setPayments((p) => p.filter((x) => x.method !== "Account"));
+              }}
+            >
+              Remove
+            </button>
+          </div>
+        )}
 
         <div className="receipt-header">
           <div className="col-name">item name</div>
@@ -242,7 +261,6 @@ export default function MakeSale({
             <div>Total amount</div>
             <strong>{totalAmount.toFixed(2)}</strong>
           </div>
-
           {payments.length > 0 && (
             <div className="split-pay-pills">
               {payments.map((p) => (
@@ -260,7 +278,6 @@ export default function MakeSale({
               ))}
             </div>
           )}
-
           <div className="method-due-row">
             <button
               className="method-btn"
@@ -274,7 +291,6 @@ export default function MakeSale({
               <strong>{amountDue.toFixed(2)}</strong>
             </div>
           </div>
-
           <div className="bottom-action-row">
             <button
               className="hold-btn"
@@ -300,7 +316,15 @@ export default function MakeSale({
               className="save-btn"
               disabled={cart.length === 0 || amountDue > 0.009}
               onClick={() => {
-                onSave(totalAmount, methodSummary || "Cash");
+                const accAmt = payments
+                  .filter((p) => p.method === "Account")
+                  .reduce((s, p) => s + p.amount, 0);
+                onSave(
+                  totalAmount,
+                  methodSummary || "Cash",
+                  selectedCustomer?.id || null,
+                  accAmt,
+                );
                 setPayments([]);
               }}
             >
@@ -308,6 +332,17 @@ export default function MakeSale({
             </button>
           </div>
         </div>
+
+        {showCustModal && (
+          <CustomerModal
+            customers={customers}
+            onSelect={(c) => {
+              setSelectedCustomer(c);
+              setShowCustModal(false);
+            }}
+            onClose={() => setShowCustModal(false)}
+          />
+        )}
 
         {showMethodModal && (
           <MethodModal

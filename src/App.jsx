@@ -189,7 +189,7 @@ export default function App() {
     setSelectedAction(null);
   };
 
-  const handleSaveSale = (total, method) => {
+  const handleSaveSale = (total, method, customerId, accountAmt) => {
     setItems((prev) =>
       prev.map((inv) => {
         const sold = cart.find((c) => c.id === inv.id);
@@ -198,6 +198,13 @@ export default function App() {
           : inv;
       }),
     );
+    if (customerId && accountAmt > 0) {
+      setCustomers((prev) =>
+        prev.map((c) =>
+          c.id === customerId ? { ...c, balance: c.balance + accountAmt } : c,
+        ),
+      );
+    }
     setSalesHistory((prev) => [
       {
         id: Date.now(),
@@ -256,6 +263,7 @@ export default function App() {
     return (
       <MakeSale
         items={items}
+        customers={customers}
         cart={cart}
         setCart={setCart}
         onBack={() => setSelectedAction(null)}
