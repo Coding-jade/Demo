@@ -1376,3 +1376,26 @@ input:disabled {
   flex-direction: column;
   gap: 6px;
 }
+
+/* =========================================
+   PREVENT IPHONE ZOOM ON INPUTS & TAPS
+   ========================================= */
+html,
+body,
+.app-wrapper,
+.phone-frame {
+  touch-action: pan-x pan-y;
+  overscroll-behavior: none;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+@media (max-width: 519px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
