@@ -134,6 +134,7 @@ export default function HomeScreen({
             >
               ⏻
             </button>
+
             {showPowerMenu && (
               <div className="power-dropdown">
                 <button
