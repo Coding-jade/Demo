@@ -1293,3 +1293,80 @@ input:disabled {
   background: var(--primary);
   border-radius: 99px;
 }
+
+/* =========================================
+   LOGIN SCREEN
+   ========================================= */
+.login-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+.login-logo {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  border: 1px solid rgba(5, 150, 105, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin-bottom: 10px;
+}
+.login-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--secondary);
+  margin-bottom: 4px;
+}
+.login-sub {
+  font-size: 13px;
+  color: var(--secondary-muted);
+  margin-bottom: 18px;
+}
+.login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.login-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-app);
+  font-size: 14px;
+  color: var(--secondary);
+  outline: none;
+}
+.login-input:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+}
+.login-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px;
+  border-radius: 8px;
+}
+.demo-creds-box {
+  width: 100%;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+.demo-cred-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

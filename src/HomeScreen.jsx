@@ -1,6 +1,8 @@
 import { useState } from "react";
 
 export default function HomeScreen({
+  currentUser,
+  onLogout,
   items,
   salesCount,
   heldCount,
@@ -15,29 +17,55 @@ export default function HomeScreen({
   const [showSideMenu, setShowSideMenu] = useState(false);
   const [showPowerMenu, setShowPowerMenu] = useState(false);
 
+  const perms = currentUser.perms || {};
+  const isOwner = currentUser.role === "Owner";
+
   const groups = [
     {
       title: "Sales",
       buttons: [
-        { id: 1, label: "Make a Sale", icon: "🛒" },
-        { id: 2, label: "Sales History", icon: "🧾", count: salesCount },
-        { id: 3, label: "Held Receipt", icon: "⏸️", count: heldCount },
+        { id: 1, label: "Make a Sale", icon: "🛒", allowed: !!perms.makeSale },
+        {
+          id: 2,
+          label: "Sales History",
+          icon: "🧾",
+          count: salesCount,
+          allowed: true,
+        },
+        {
+          id: 3,
+          label: "Held Receipt",
+          icon: "⏸️",
+          count: heldCount,
+          allowed: !!perms.makeSale,
+        },
       ],
     },
     {
       title: "Stock",
       buttons: [
-        { id: 6, label: "Receive Items", icon: "📥" },
-        { id: 7, label: "Re-stock Items", icon: "🔄" },
-        { id: 8, label: "Receive History", icon: "📋", count: receiveCount },
+        { id: 6, label: "Receive Items", icon: "📥", allowed: !!perms.receive },
+        {
+          id: 7,
+          label: "Re-stock Items",
+          icon: "🔄",
+          allowed: !!perms.restock,
+        },
+        {
+          id: 8,
+          label: "Receive History",
+          icon: "📋",
+          count: receiveCount,
+          allowed: !!perms.receive,
+        },
       ],
     },
     {
       title: "Lists",
       buttons: [
-        { id: 5, label: "Item List", icon: "📦" },
-        { id: 9, label: "Category List", icon: "🏷️" },
-        { id: 12, label: "Customer List", icon: "👥" },
+        { id: 5, label: "Item List", icon: "📦", allowed: true },
+        { id: 9, label: "Category List", icon: "🏷️", allowed: true },
+        { id: 12, label: "Customer List", icon: "👥", allowed: true },
       ],
     },
   ];
@@ -56,7 +84,7 @@ export default function HomeScreen({
           >
             <div className="side-drawer" onClick={(e) => e.stopPropagation()}>
               <div className="drawer-head">
-                <strong>Store Menu</strong>
+                <strong>{currentUser.name}</strong>
                 <button
                   className="icon-btn"
                   onClick={() => setShowSideMenu(false)}
@@ -66,12 +94,13 @@ export default function HomeScreen({
               </div>
               <button
                 className="drawer-item"
+                disabled={!isOwner}
                 onClick={() => {
                   setShowSideMenu(false);
                   onSelectAction("10 - Employee List");
                 }}
               >
-                👔 Employee List
+                👔 Employee List {!isOwner ? "(Owner Only)" : ""}
               </button>
               <button
                 className="drawer-item muted"
@@ -109,6 +138,7 @@ export default function HomeScreen({
               <div className="power-dropdown">
                 <button
                   className="dropdown-item"
+                  disabled={!perms.eod}
                   onClick={() => {
                     onSelectAction("4 - End of Day");
                     setShowPowerMenu(false);
@@ -125,6 +155,19 @@ export default function HomeScreen({
                 >
                   ⏱️ {clockedIn ? "Clock Out" : "Clock In"}
                 </button>
+                <button
+                  className="dropdown-item"
+                  style={{
+                    color: "var(--danger)",
+                    borderTop: "1px solid var(--border)",
+                  }}
+                  onClick={() => {
+                    setShowPowerMenu(false);
+                    onLogout();
+                  }}
+                >
+                  🚪 Log Out ({currentUser.username})
+                </button>
               </div>
             )}
           </div>
@@ -132,9 +175,11 @@ export default function HomeScreen({
 
         <main className="main-content">
           <div className="status-bar">
-            <span className={clockedIn ? "badge online" : "badge offline"}>
-              {clockedIn ? "● Shift Active" : "○ Clocked Out"}
-            </span>
+            <div className={clockedIn ? "badge online" : "badge offline"}>
+              {clockedIn
+                ? "● " + currentUser.name + " (" + currentUser.role + ")"
+                : "○ Clocked Out"}
+            </div>
           </div>
 
           {searchQuery.trim() !== "" ? (
@@ -146,9 +191,9 @@ export default function HomeScreen({
                     <strong>{item.name}</strong>
                     <small>{item.category}</small>
                   </div>
-                  <span>
+                  <div>
                     {item.stock} in stock • ${item.price}
-                  </span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -161,6 +206,7 @@ export default function HomeScreen({
                       <button
                         key={b.id}
                         className="tile-btn"
+                        disabled={!b.allowed}
                         onClick={() => onSelectAction(b.id + " - " + b.label)}
                       >
                         {b.count > 0 && (
@@ -177,7 +223,10 @@ export default function HomeScreen({
           ) : (
             <div className="card-panel">
               <h2>{activeTab}</h2>
-              <p>Demo {activeTab.toLowerCase()} screen.</p>
+              <p>
+                Logged in as <strong>{currentUser.name}</strong> (
+                {currentUser.role}).
+              </p>
             </div>
           )}
         </main>
@@ -186,6 +235,7 @@ export default function HomeScreen({
           {["Home", "Reports", "Settings"].map((tab) => (
             <button
               key={tab}
+              disabled={tab === "Reports" && !perms.reports}
               className={activeTab === tab ? "nav-tab active" : "nav-tab"}
               onClick={() => onTabSwitch(tab)}
             >

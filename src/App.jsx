@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./App.css";
+import LoginScreen from "./LoginScreen";
 import HomeScreen from "./HomeScreen";
 import MakeSale from "./MakeSale";
 import ReceiptList from "./ReceiptList";
@@ -11,6 +12,7 @@ import EmployeeList from "./EmployeeList";
 import ReportsScreen from "./ReportsScreen";
 
 export default function App() {
+  const [currentUser, setCurrentUser] = useState(null);
   const [activeTab, setActiveTab] = useState("Home");
   const [selectedAction, setSelectedAction] = useState(null);
   const [clockedIn, setClockedIn] = useState(true);
@@ -139,6 +141,19 @@ export default function App() {
       items: [{ id: 2, name: "Wireless Mouse", qty: 20, cost: 14 }],
     },
   ]);
+
+  if (!currentUser) {
+    return (
+      <LoginScreen
+        employees={employees}
+        onLogin={(emp) => {
+          setCurrentUser(emp);
+          setActiveTab("Home");
+          setSelectedAction(null);
+        }}
+      />
+    );
+  }
 
   const todayStr = new Date().toLocaleDateString("en-GB");
   const handleTabSwitch = (tab) => {
@@ -324,6 +339,8 @@ export default function App() {
 
   return (
     <HomeScreen
+      currentUser={currentUser}
+      onLogout={() => setCurrentUser(null)}
       items={items}
       salesCount={salesHistory.length}
       heldCount={heldReceipts.length}
