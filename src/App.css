@@ -20,17 +20,20 @@
 }
 
 .app-wrapper {
-  min-height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
   background: var(--bg-app);
   display: flex;
   justify-content: center;
   align-items: stretch;
   padding: 0;
+  overflow: hidden;
 }
 
 .phone-frame {
   width: 100%;
-  min-height: 100dvh;
+  height: 100dvh;
+  max-height: 100dvh;
   background: var(--bg-app);
   display: flex;
   flex-direction: column;
@@ -48,8 +51,8 @@
 
   .phone-frame {
     max-width: 400px;
-    min-height: 760px;
     height: 760px;
+    max-height: 92dvh;
     border-radius: 28px;
     border: 6px solid var(--secondary);
     box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
@@ -288,11 +291,13 @@
 
 /* Bottom Navigation */
 .bottom-nav {
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   background: var(--surface);
   border-top: 1px solid var(--border);
-  height: 56px;
+  height: 48px;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .nav-tab {
@@ -499,12 +504,13 @@
 
 /* Sticky Bottom Checkout Footer */
 .sale-footer {
+  flex-shrink: 0;
   background: var(--surface);
   border-top: 2px solid var(--border);
-  padding: 12px 14px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .total-line {
