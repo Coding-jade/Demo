@@ -252,10 +252,17 @@ export function ReceiveItems({ items, onBack, onSaveReceive }) {
 export function RestockItems({ items, onBack, onQuickRestock }) {
   const [search, setSearch] = useState("");
   const [amounts, setAmounts] = useState({});
+  const [confirmItem, setConfirmItem] = useState(null);
 
   const sorted = [...items]
     .filter((i) => i.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => a.stock - b.stock);
+
+  const handleConfirm = () => {
+    if (!confirmItem) return;
+    onQuickRestock(confirmItem.item, confirmItem.qtyToAdd);
+    setConfirmItem(null);
+  };
 
   return (
     <div className="app-wrapper">
@@ -279,17 +286,15 @@ export function RestockItems({ items, onBack, onQuickRestock }) {
         <div className="receipt-body">
           {sorted.map((item) => {
             const addVal = amounts[item.id] ?? 10;
-            const isLow = item.stock <= 10;
+            const isLow = item.stock <= (item.reorder ?? 10);
             return (
               <div key={item.id} className="restock-card">
                 <div>
                   <strong>{item.name}</strong>
                   <div className="restock-meta">
-                    <span
-                      className={isLow ? "stock-pill low" : "stock-pill ok"}
-                    >
+                    <div className={isLow ? "stock-pill low" : "stock-pill ok"}>
                       {item.stock} in stock
-                    </span>
+                    </div>
                     <small>{item.category}</small>
                   </div>
                 </div>
@@ -308,7 +313,8 @@ export function RestockItems({ items, onBack, onQuickRestock }) {
                   <button
                     className="quick-add-stock-btn"
                     onClick={() => {
-                      if (addVal > 0) onQuickRestock(item.id, addVal);
+                      if (addVal > 0)
+                        setConfirmItem({ item, qtyToAdd: addVal });
                     }}
                   >
                     + Add
@@ -318,6 +324,51 @@ export function RestockItems({ items, onBack, onQuickRestock }) {
             );
           })}
         </div>
+
+        {/* CONFIRMATION MODAL */}
+        {confirmItem && (
+          <div className="modal-backdrop">
+            <div
+              className="edit-item-modal"
+              style={{ textAlign: "center", gap: 12 }}
+            >
+              <div className="form-section-title">Confirm Re-stock</div>
+              <p style={{ fontSize: 14, color: "var(--secondary)" }}>
+                Are you sure you want to add{" "}
+                <strong>+{confirmItem.qtyToAdd} pcs</strong> to{" "}
+                <strong>{confirmItem.item.name}</strong>?
+              </p>
+              <div className="margin-preview-bar">
+                <div>
+                  New Stock:{" "}
+                  <strong>
+                    {confirmItem.item.stock + confirmItem.qtyToAdd} pcs
+                  </strong>
+                </div>
+                <div>
+                  Est. Cost:{" "}
+                  <strong>
+                    $
+                    {(
+                      confirmItem.qtyToAdd * (confirmItem.item.cost || 0)
+                    ).toFixed(2)}
+                  </strong>
+                </div>
+              </div>
+              <div className="modal-btns">
+                <button
+                  className="modal-cancel"
+                  onClick={() => setConfirmItem(null)}
+                >
+                  Cancel
+                </button>
+                <button className="modal-ok" onClick={handleConfirm}>
+                  Yes, Re-stock
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

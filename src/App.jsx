@@ -209,6 +209,30 @@ export default function App() {
     setSelectedAction(null);
   };
 
+  const handleQuickRestock = (item, qtyToAdd) => {
+    const unitCost =
+      item.cost || Math.max(1, Number((item.price * 0.6).toFixed(2)));
+    const totalCost = Number((qtyToAdd * unitCost).toFixed(2));
+
+    setItems((prev) =>
+      prev.map((inv) =>
+        inv.id === item.id ? { ...inv, stock: inv.stock + qtyToAdd } : inv,
+      ),
+    );
+
+    setReceiveHistory((prev) => [
+      {
+        id: Date.now(),
+        date: todayStr,
+        total: totalCost,
+        items: [
+          { id: item.id, name: item.name, qty: qtyToAdd, cost: unitCost },
+        ],
+      },
+      ...prev,
+    ]);
+  };
+
   if (selectedAction === "1 - Make a Sale")
     return (
       <MakeSale
@@ -273,18 +297,16 @@ export default function App() {
         onSaveReceive={handleSaveReceive}
       />
     );
-  if (selectedAction === "7 - Re-stock Items")
+  if (selectedAction === "7 - Re-stock Items") {
     return (
       <RestockItems
         items={items}
         onBack={() => setSelectedAction(null)}
-        onQuickRestock={(id, q) =>
-          setItems((p) =>
-            p.map((i) => (i.id === id ? { ...i, stock: i.stock + q } : i)),
-          )
-        }
+        onQuickRestock={handleQuickRestock}
       />
     );
+  }
+
   if (selectedAction === "8 - Receive History")
     return (
       <ReceiveHistory
