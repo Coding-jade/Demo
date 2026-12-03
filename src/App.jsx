@@ -142,6 +142,12 @@ export default function App() {
     },
   ]);
 
+  const [seenCounts, setSeenCounts] = useState({
+    sales: 0,
+    held: 0,
+    receive: 0,
+  });
+
   if (!currentUser) {
     return (
       <LoginScreen
@@ -159,6 +165,19 @@ export default function App() {
   const handleTabSwitch = (tab) => {
     setActiveTab(tab);
     setSelectedAction(null);
+  };
+
+  const handleSelectAction = (action) => {
+    if (action === "2 - Sales History") {
+      setSeenCounts((p) => ({ ...p, sales: salesHistory.length }));
+    }
+    if (action === "3 - Held Receipt") {
+      setSeenCounts((p) => ({ ...p, held: heldReceipts.length }));
+    }
+    if (action === "8 - Receive History") {
+      setSeenCounts((p) => ({ ...p, receive: receiveHistory.length }));
+    }
+    setSelectedAction(action);
   };
 
   const handleHoldSale = (total) => {
@@ -267,10 +286,12 @@ export default function App() {
         onUnhold={(r) => {
           setCart(r.items);
           setHeldReceipts((p) => p.filter((x) => x.id !== r.id));
+          setSeenCounts((p) => ({ ...p, held: Math.max(0, p.held - 1) }));
           setSelectedAction("1 - Make a Sale");
         }}
       />
     );
+
   if (selectedAction === "4 - End of Day")
     return (
       <EndOfDay
@@ -364,14 +385,14 @@ export default function App() {
       currentUser={currentUser}
       onLogout={() => setCurrentUser(null)}
       items={items}
-      salesCount={salesHistory.length}
-      heldCount={heldReceipts.length}
-      receiveCount={receiveHistory.length}
+      salesCount={Math.max(0, salesHistory.length - seenCounts.sales)}
+      heldCount={Math.max(0, heldReceipts.length - seenCounts.held)}
+      receiveCount={Math.max(0, receiveHistory.length - seenCounts.receive)}
       clockedIn={clockedIn}
       setClockedIn={setClockedIn}
       activeTab={activeTab}
       onTabSwitch={handleTabSwitch}
-      onSelectAction={setSelectedAction}
+      onSelectAction={handleSelectAction}
     />
   );
 }
