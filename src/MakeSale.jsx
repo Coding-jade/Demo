@@ -137,7 +137,11 @@ export default function MakeSale({
                     onClick={() => addToCart(prod)}
                   >
                     <div>
-                      {prod.name} ({prod.stock} left)
+                      {prod.name} (
+                      {prod.type === "service"
+                        ? "Food/Service"
+                        : prod.stock + " left"}
+                      )
                     </div>
                     <strong>${prod.price.toFixed(2)}</strong>
                   </button>

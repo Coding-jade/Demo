@@ -255,7 +255,11 @@ export function RestockItems({ items, onBack, onQuickRestock }) {
   const [confirmItem, setConfirmItem] = useState(null);
 
   const sorted = [...items]
-    .filter((i) => i.name.toLowerCase().includes(search.toLowerCase()))
+    .filter(
+      (i) =>
+        i.type !== "service" &&
+        i.name.toLowerCase().includes(search.toLowerCase()),
+    )
     .sort((a, b) => a.stock - b.stock);
 
   const handleConfirm = () => {

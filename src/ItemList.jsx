@@ -15,6 +15,7 @@ export default function ItemList({
   const [form, setForm] = useState({
     name: "",
     sku: "",
+    type: "inventory",
     category: cat0,
     cost: "",
     price: "",
@@ -27,7 +28,6 @@ export default function ItemList({
       v.toLowerCase().includes(search.toLowerCase()),
     ),
   );
-
   const margin = (c, p) =>
     Number(p) > 0
       ? Math.round(((Number(p) - Number(c || 0)) / Number(p)) * 100)
@@ -36,22 +36,25 @@ export default function ItemList({
   const handleAdd = (e) => {
     e.preventDefault();
     if (!form.name.trim()) return;
+    const isSvc = form.type === "service";
     setItems((prev) => [
       {
         id: Date.now(),
         name: form.name.trim(),
         sku: form.sku.trim() || "SKU-" + Math.floor(100 + Math.random() * 900),
+        type: form.type,
         category: form.category,
         cost: Number(form.cost) || 0,
         price: Number(form.price) || 0,
-        stock: parseInt(form.stock, 10) || 0,
-        reorder: parseInt(form.reorder, 10) || 5,
+        stock: isSvc ? null : parseInt(form.stock, 10) || 0,
+        reorder: isSvc ? null : parseInt(form.reorder, 10) || 5,
       },
       ...prev,
     ]);
     setForm({
       name: "",
       sku: "",
+      type: "inventory",
       category: cat0,
       cost: "",
       price: "",
@@ -64,6 +67,7 @@ export default function ItemList({
   const handleUpdate = (e) => {
     e.preventDefault();
     if (!edit?.name.trim()) return;
+    const isSvc = edit.type === "service";
     setItems((prev) =>
       prev.map((i) =>
         i.id === edit.id
@@ -71,8 +75,8 @@ export default function ItemList({
               ...edit,
               cost: Number(edit.cost) || 0,
               price: Number(edit.price) || 0,
-              stock: parseInt(edit.stock, 10) || 0,
-              reorder: parseInt(edit.reorder, 10) || 5,
+              stock: isSvc ? null : parseInt(edit.stock, 10) || 0,
+              reorder: isSvc ? null : parseInt(edit.reorder, 10) || 5,
             }
           : i,
       ),
@@ -83,7 +87,7 @@ export default function ItemList({
   return (
     <div className="app-wrapper">
       <div className="phone-frame">
-        <header className="top-bar">
+        <div className="top-bar">
           <button className="icon-btn" onClick={onBack}>
             ←
           </button>
@@ -103,11 +107,31 @@ export default function ItemList({
           >
             {showAdd ? "Close" : "+ New"}
           </button>
-        </header>
+        </div>
 
         {showAdd && (
           <form className="quick-form-box" onSubmit={handleAdd}>
-            <div className="form-section-title">New Inventory Item</div>
+            <div className="form-section-title">New Item</div>
+            <div className="type-switch-row">
+              <button
+                type="button"
+                className={
+                  form.type === "inventory" ? "type-pill active" : "type-pill"
+                }
+                onClick={() => setForm({ ...form, type: "inventory" })}
+              >
+                📦 Tracked Stock
+              </button>
+              <button
+                type="button"
+                className={
+                  form.type === "service" ? "type-pill active" : "type-pill"
+                }
+                onClick={() => setForm({ ...form, type: "service" })}
+              >
+                🍔 Food / Service
+              </button>
+            </div>
             <div
               className="quick-form-row"
               style={{ gridTemplateColumns: "1.6fr 1fr" }}
@@ -121,7 +145,7 @@ export default function ItemList({
               />
               <input
                 type="text"
-                placeholder="SKU"
+                placeholder="Code / SKU"
                 value={form.sku}
                 onChange={(e) => setForm({ ...form, sku: e.target.value })}
               />
@@ -146,37 +170,40 @@ export default function ItemList({
                 placeholder="Cost ($)"
                 value={form.cost}
                 onChange={(e) => setForm({ ...form, cost: e.target.value })}
-                required
               />
               <input
                 type="number"
                 step="0.01"
-                placeholder="Sell Price ($)"
+                placeholder="Sell Price ($) *"
                 value={form.price}
                 onChange={(e) => setForm({ ...form, price: e.target.value })}
                 required
               />
             </div>
-            <div
-              className="quick-form-row"
-              style={{ gridTemplateColumns: "1fr 1fr" }}
-            >
-              <input
-                type="number"
-                placeholder="Initial Qty"
-                value={form.stock}
-                onChange={(e) => setForm({ ...form, stock: e.target.value })}
-                required
-              />
-              <input
-                type="number"
-                placeholder="Low Alert At"
-                value={form.reorder}
-                onChange={(e) => setForm({ ...form, reorder: e.target.value })}
-              />
-            </div>
+            {form.type === "inventory" && (
+              <div
+                className="quick-form-row"
+                style={{ gridTemplateColumns: "1fr 1fr" }}
+              >
+                <input
+                  type="number"
+                  placeholder="Initial Qty *"
+                  value={form.stock}
+                  onChange={(e) => setForm({ ...form, stock: e.target.value })}
+                  required
+                />
+                <input
+                  type="number"
+                  placeholder="Low Alert At"
+                  value={form.reorder}
+                  onChange={(e) =>
+                    setForm({ ...form, reorder: e.target.value })
+                  }
+                />
+              </div>
+            )}
             <div className="margin-preview-bar">
-              <span>
+              <div>
                 Profit:{" "}
                 <strong>
                   $
@@ -185,10 +212,10 @@ export default function ItemList({
                     (Number(form.price) || 0) - (Number(form.cost) || 0),
                   ).toFixed(2)}
                 </strong>
-              </span>
-              <span>
+              </div>
+              <div>
                 Margin: <strong>{margin(form.cost, form.price)}%</strong>
-              </span>
+              </div>
             </div>
             <button
               type="submit"
@@ -202,11 +229,11 @@ export default function ItemList({
 
         <div
           className="history-table-head"
-          style={{ gridTemplateColumns: "2fr 0.7fr 1fr" }}
+          style={{ gridTemplateColumns: "2fr 0.8fr 1fr" }}
         >
-          <span>item (tap to edit)</span>
-          <span className="text-center">stock</span>
-          <span className="text-right">price / cost</span>
+          <div>item (tap to edit)</div>
+          <div className="text-center">stock</div>
+          <div className="text-right">price / cost</div>
         </div>
 
         <div className="receipt-body">
@@ -214,8 +241,9 @@ export default function ItemList({
             <button
               key={item.id}
               className="item-list-btn-row"
+              style={{ gridTemplateColumns: "2fr 0.8fr 1fr" }}
               onClick={() => {
-                setEdit({ ...item });
+                setEdit({ ...item, type: item.type || "inventory" });
                 setShowAdd(false);
               }}
             >
@@ -225,15 +253,19 @@ export default function ItemList({
                   {item.category} {item.sku ? "• " + item.sku : ""}
                 </small>
               </div>
-              <span
-                className={
-                  item.stock <= (item.reorder ?? 10)
-                    ? "stock-pill low"
-                    : "stock-pill ok"
-                }
-              >
-                {item.stock}
-              </span>
+              {item.type === "service" ? (
+                <div className="stock-pill service">Food/Svc</div>
+              ) : (
+                <div
+                  className={
+                    item.stock <= (item.reorder ?? 10)
+                      ? "stock-pill low"
+                      : "stock-pill ok"
+                  }
+                >
+                  {item.stock}
+                </div>
+              )}
               <div className="text-right">
                 <strong>${Number(item.price).toFixed(2)}</strong>
                 <small className="muted-sub">
@@ -258,6 +290,26 @@ export default function ItemList({
                   }}
                 >
                   Delete
+                </button>
+              </div>
+              <div className="type-switch-row">
+                <button
+                  type="button"
+                  className={
+                    edit.type !== "service" ? "type-pill active" : "type-pill"
+                  }
+                  onClick={() => setEdit({ ...edit, type: "inventory" })}
+                >
+                  📦 Tracked Stock
+                </button>
+                <button
+                  type="button"
+                  className={
+                    edit.type === "service" ? "type-pill active" : "type-pill"
+                  }
+                  onClick={() => setEdit({ ...edit, type: "service" })}
+                >
+                  🍔 Food / Service
                 </button>
               </div>
               <input
@@ -314,44 +366,46 @@ export default function ItemList({
                   />
                 </label>
               </div>
-              <div
-                className="quick-form-row"
-                style={{ gridTemplateColumns: "1fr 1fr" }}
-              >
-                <label className="field-mini-label">
-                  Stock
-                  <input
-                    type="number"
-                    value={edit.stock}
-                    onChange={(e) =>
-                      setEdit({ ...edit, stock: e.target.value })
-                    }
-                  />
-                </label>
-                <label className="field-mini-label">
-                  Alert At
-                  <input
-                    type="number"
-                    value={edit.reorder ?? 5}
-                    onChange={(e) =>
-                      setEdit({ ...edit, reorder: e.target.value })
-                    }
-                  />
-                </label>
-              </div>
+              {edit.type !== "service" && (
+                <div
+                  className="quick-form-row"
+                  style={{ gridTemplateColumns: "1fr 1fr" }}
+                >
+                  <label className="field-mini-label">
+                    Stock
+                    <input
+                      type="number"
+                      value={edit.stock ?? 0}
+                      onChange={(e) =>
+                        setEdit({ ...edit, stock: e.target.value })
+                      }
+                    />
+                  </label>
+                  <label className="field-mini-label">
+                    Alert At
+                    <input
+                      type="number"
+                      value={edit.reorder ?? 5}
+                      onChange={(e) =>
+                        setEdit({ ...edit, reorder: e.target.value })
+                      }
+                    />
+                  </label>
+                </div>
+              )}
               <div className="margin-preview-bar">
-                <span>
+                <div>
                   Margin: <strong>{margin(edit.cost, edit.price)}%</strong>
-                </span>
-                <span>
-                  Worth:{" "}
-                  <strong>
-                    $
-                    {(
-                      (Number(edit.cost) || 0) * (parseInt(edit.stock, 10) || 0)
-                    ).toFixed(2)}
-                  </strong>
-                </span>
+                </div>
+                <div>
+                  {edit.type === "service"
+                    ? "Type: Food / Service"
+                    : "Worth: $" +
+                      (
+                        (Number(edit.cost) || 0) *
+                        (parseInt(edit.stock, 10) || 0)
+                      ).toFixed(2)}
+                </div>
               </div>
               <div className="modal-btns">
                 <button
@@ -369,7 +423,7 @@ export default function ItemList({
           </div>
         )}
 
-        <nav className="bottom-nav">
+        <div className="bottom-nav">
           {["Home", "Reports", "Settings"].map((tab) => (
             <button
               key={tab}
@@ -379,7 +433,7 @@ export default function ItemList({
               {tab}
             </button>
           ))}
-        </nav>
+        </div>
       </div>
     </div>
   );

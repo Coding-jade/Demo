@@ -192,6 +192,7 @@ export default function App() {
   const handleSaveSale = (total, method, customerId, accountAmt) => {
     setItems((prev) =>
       prev.map((inv) => {
+        if (inv.type === "service") return inv;
         const soldQty = cart
           .filter(
             (c) =>
