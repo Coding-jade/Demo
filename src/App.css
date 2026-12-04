@@ -19,13 +19,16 @@
   padding: 0;
 }
 
+/* =========================================
+   BASE / PHONE (< 640px) — FULL SCREEN
+   ========================================= */
 .app-wrapper {
+  width: 100%;
   height: 100dvh;
   max-height: 100dvh;
   background: var(--bg-app);
   display: flex;
-  justify-content: center;
-  align-items: stretch;
+  flex-direction: column;
   padding: 0;
   overflow: hidden;
 }
@@ -41,21 +44,263 @@
   position: relative;
 }
 
-/* Desktop & Tablet: Keep the centered phone mockup frame */
-@media (min-width: 520px) {
-  .app-wrapper {
-    background: #cbd5e1;
-    align-items: center;
+/* =========================================
+   POLISHED INTERACTIONS (ALL DEVICES)
+   ========================================= */
+.tile-btn {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.tile-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.12);
+  transform: translateY(-2px);
+}
+
+.tile-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* =========================================
+   TABLET (640px - 1023px)
+   ========================================= */
+@media (min-width: 640px) {
+  .top-bar {
+    padding: 14px 28px;
+    gap: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    z-index: 10;
+  }
+
+  .main-content {
+    padding: 20px 28px;
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .button-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .tile-btn {
+    min-height: 104px;
+    border-radius: 16px;
     padding: 16px;
   }
 
+  .tile-icon {
+    font-size: 28px;
+  }
+
+  .tile-label {
+    font-size: 14px;
+  }
+
+  .receipt-header,
+  .receipt-body,
+  .sale-footer,
+  .history-title-bar,
+  .history-table-head,
+  .history-list-body,
+  .report-switch-bar,
+  .quick-form-box,
+  .inline-add-bar {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  .receipt-row-top,
+  .history-row,
+  .item-list-btn-row {
+    font-size: 15px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .split-left {
+    width: 190px;
+  }
+
+  .split-left-head,
+  .split-date-btn,
+  .split-right-head,
+  .split-item-row {
+    font-size: 13px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .method-modal,
+  .edit-item-modal {
+    max-width: 440px;
+  }
+}
+
+/* =========================================
+   DESKTOP / POS WORKSTATION (>= 1024px)
+   ========================================= */
+.group-desktop-title {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .app-wrapper {
+    background: #eef2f6 !important;
+  }
+
   .phone-frame {
-    max-width: 400px;
-    height: 760px;
-    max-height: 92dvh;
-    border-radius: 28px;
-    border: 6px solid var(--secondary);
-    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+    max-width: 1140px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    background: var(--bg-app) !important;
+    border-left: 1px solid var(--border) !important;
+    border-right: 1px solid var(--border) !important;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  .top-bar {
+    padding: 14px 32px !important;
+    background: var(--surface) !important;
+  }
+
+  .main-content {
+    padding: 24px 32px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Full-Width 3-Column Bento Dashboard */
+  .grid-sections {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 22px !important;
+    width: 100% !important;
+    align-items: stretch !important;
+  }
+
+  .action-group {
+    width: 100% !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 18px !important;
+    padding: 18px !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .group-desktop-title {
+    display: block !important;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--secondary-muted);
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .button-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .tile-btn {
+    width: 100% !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    min-height: 64px !important;
+    padding: 12px 16px !important;
+    gap: 14px !important;
+    border-radius: 12px !important;
+  }
+
+  .tile-icon {
+    font-size: 20px !important;
+    width: 40px !important;
+    height: 40px !important;
+    flex-shrink: 0 !important;
+    border-radius: 10px !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 1px solid var(--border) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .tile-label {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    text-align: left !important;
+  }
+
+  .tile-badge {
+    top: 50% !important;
+    right: 14px !important;
+    transform: translateY(-50%) !important;
+  }
+
+  .receipt-header,
+  .receipt-body,
+  .sale-footer,
+  .history-title-bar,
+  .history-table-head,
+  .history-list-body,
+  .report-switch-bar,
+  .quick-form-box,
+  .inline-add-bar {
+    padding-left: 32px !important;
+    padding-right: 32px !important;
+  }
+
+  .sale-footer {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 20px !important;
+  }
+
+  .total-line {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+  }
+
+  .total-line strong {
+    font-size: 22px !important;
+  }
+
+  .bottom-action-row {
+    min-width: 340px !important;
+  }
+
+  .rep-kpi-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+
+  .split-left {
+    width: 240px !important;
+  }
+
+  .method-modal,
+  .edit-item-modal {
+    max-width: 480px !important;
+    padding: 20px !important;
+  }
+
+  .login-box {
+    max-width: 420px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
   }
 }
 

@@ -215,6 +215,7 @@ export default function HomeScreen({
             <div className="grid-sections">
               {groups.map((g) => (
                 <section key={g.title} className="action-group">
+                  <div className="group-desktop-title">{g.title}</div>
                   <div className="button-grid">
                     {g.buttons.map((b) => (
                       <button
