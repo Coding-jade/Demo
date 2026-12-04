@@ -1378,17 +1378,36 @@ input:disabled {
 }
 
 /* =========================================
-   LOCK ZOOM EVERYWHERE ON IPHONE & ANDROID
+   UNLOCK Y-AXIS SCROLL & BLOCK IPHONE ZOOM
    ========================================= */
-* {
-  touch-action: manipulation;
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-text-size-adjust: 100%;
 }
 
-html,
-body,
 .app-wrapper,
 .phone-frame {
-  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
+.receipt-body,
+.main-content,
+.history-list-body,
+.split-left-body,
+.split-right-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+button {
+  touch-action: manipulation;
 }
 
 @media (max-width: 519px) {

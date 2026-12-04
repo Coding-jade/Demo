@@ -192,12 +192,20 @@ export default function App() {
   const handleSaveSale = (total, method, customerId, accountAmt) => {
     setItems((prev) =>
       prev.map((inv) => {
-        const sold = cart.find((c) => c.id === inv.id);
-        return sold
-          ? { ...inv, stock: Math.max(0, inv.stock - sold.qty) }
+        const soldQty = cart
+          .filter(
+            (c) =>
+              Number(c.id) === Number(inv.id) ||
+              c.name.trim().toLowerCase() === inv.name.trim().toLowerCase(),
+          )
+          .reduce((sum, c) => sum + Number(c.qty || 0), 0);
+
+        return soldQty > 0
+          ? { ...inv, stock: Math.max(0, Number(inv.stock) - soldQty) }
           : inv;
       }),
     );
+
     if (customerId && accountAmt > 0) {
       setCustomers((prev) =>
         prev.map((c) =>
@@ -205,6 +213,7 @@ export default function App() {
         ),
       );
     }
+
     setSalesHistory((prev) => [
       {
         id: Date.now(),
